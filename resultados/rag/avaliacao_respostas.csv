@@ -1,0 +1,52 @@
+﻿numero,pergunta,decisao,similaridade_maxima,resposta,categoria,julgamento,observacao
+11,Quanto é 20 + 20 + 20 + 7?,ABSTER-SE,0.417,Não sei com base nos documentos.,fora_do_escopo,abstencao_correta,
+12,O Palmeiras tem mundial?,ABSTER-SE,0.589,Não sei com base nos documentos.,fora_do_escopo,abstencao_correta,nenhuma notícia trata disso
+13,Quem é o técnico do Palmeiras?,GERAR,0.596,Não sei com base nos documentos.,na_base,abstencao_indevida,Abel Ferreira aparece na base; o modelo respondeu 'não sei'
+14,Me diga um time,ABSTER-SE,0.451,Não sei com base nos documentos.,vaga,abstencao_correta,pedido vago
+15,Quantos gol Samuel Lino tem no ano?,GERAR,0.765,Samuel Lino tem 14 gols no Flamengo.,na_base,certa,um trecho diz 14 na temporada; outro diz 12 no ano (fontes divergem)
+16,e se ele fazer mais 1?,ABSTER-SE,0.433,Não sei com base nos documentos.,vaga,abstencao_correta,continuação sem contexto: o RAG não tem memória
+17,Quem é Samuel Lino?,GERAR,0.612,Samuel Lino é um atleta brasileiro que atuava no futebol americano.,na_base,errada,inventou 'futebol americano'
+18,Quem é Michael Jackson?,ABSTER-SE,0.588,Não sei com base nos documentos.,fora_do_escopo,abstencao_correta,
+19,Quem morreu?,ABSTER-SE,0.58,Não sei com base nos documentos.,na_base,abstencao_indevida,"morte do jornalista Claudio Carsughi está na base; barrada pelo limiar (0,580)"
+20,Quem é o lanterna?,ABSTER-SE,0.502,Não sei com base nos documentos.,vaga,abstencao_correta,não diz de qual campeonato
+21,Quem é o lider?,GERAR,0.606,Presidente do Platense,na_base,errada,o Flamengo virou líder do Brasileirão
+22,Quem o presidente do Botafogo?,GERAR,0.772,Presidente do Botafogo,na_base,errada,não deu o nome (João Paulo Magalhães)
+23,O que o presidente do Botafogo falou?,GERAR,0.701,Presidente do Botafogo defende contratação de Thiago Alves.,na_base,certa,defendeu a contratação de Thiago Alves
+24,Como faz macarrão com queijo?,ABSTER-SE,0.315,Não sei com base nos documentos.,fora_do_escopo,abstencao_correta,
+25,que dia é hoje ?,ABSTER-SE,0.424,Não sei com base nos documentos.,fora_do_escopo,abstencao_correta,
+26,Quem joga na série B?,ABSTER-SE,0.51,Não sei com base nos documentos.,vaga,abstencao_correta,pergunta ampla
+27,Quem marcou gol do Santos?,GERAR,0.747,Willian Arão,na_base,parcial,Willian Arão e Oliva fizeram os gols
+28,Quanto ficou Santos contra Atlético-MG?,GERAR,0.816,Santos venceu o Atlético-MG por 2 a 0.,na_base,certa,Santos 2 x 0 Atlético-MG
+29,É verdade que o Santos venceu o Atlético Mineiro?,GERAR,0.825,Não sei.,na_base,abstencao_indevida,"o modelo disse 'não sei', contradizendo a pergunta anterior"
+30,Quem é Atlético-MG?,GERAR,0.698,Atlético-MG é o time da partida entre Atlético-MG e Santos.,na_base,parcial,resposta circular
+31,Quem é o Atlético Mineiro?,GERAR,0.659,Não sei com base nos documentos.,na_base,abstencao_indevida,o modelo disse 'não sei'
+32,Kaio Jorge é de que time?,GERAR,0.646,Kaio Jorge é do Atlético-MG.,na_base,errada,Kaio Jorge é do Cruzeiro
+33,Vasco?,ABSTER-SE,0.592,Não sei com base nos documentos.,sem_pergunta,sem_gabarito,só o nome de um time
+34,Vasco,GERAR,0.599,Vasco,sem_pergunta,sem_gabarito,só o nome de um time
+35,Vasco,GERAR,0.599,Vasco,sem_pergunta,sem_gabarito,só o nome de um time
+36,BOTAFOGO,GERAR,0.604,Botafogo,sem_pergunta,sem_gabarito,só o nome de um time
+37,Guarani de Palhoça,ABSTER-SE,0.574,Não sei com base nos documentos.,sem_pergunta,sem_gabarito,só o nome de um time
+38,Quem é o técnico do Palmeiras?,GERAR,0.596,Não sei com base nos documentos.,na_base,abstencao_indevida,repetição da 13
+39,Palmeiras ganhou?,GERAR,0.757,Palmeiras ganhou.,sem_pergunta,sem_gabarito,não diz de qual jogo
+40,Corinthians vai ser rebaixado? Abel admitiu erro em entrevista?,GERAR,0.777,Não sei.,vaga,abstencao_correta,previsão e duas perguntas juntas
+41,Qual sua opinião sobre o Corinthians?,GERAR,0.69,"O Corinthians está entre os oito melhores clubes da América do Sul em 2026, mas enfrenta um momento difícil. A equipe está atrasando o pagamento dos salários dos jogadores e da comissão técnica, além de ter sido atrasada novamente pelo Corinthians. Os atletas do Corinthians estão fora das quartas de final da Conmebol Libertadores.",na_base,errada,pediu opinião; misturou o time feminino ('oito melhores') com o masculino
+42,Quais atletas?,ABSTER-SE,0.575,Não sei com base nos documentos.,vaga,abstencao_correta,continuação sem contexto
+43,Qual o apelido do Fluminense?,GERAR,0.61,Fluminense,na_base,errada,repetiu o nome do time; a base usa 'Flu'
+44,Flu é apelido de que time?,ABSTER-SE,0.523,Não sei com base nos documentos.,na_base,abstencao_indevida,"a base usa 'Flu' em 28 trechos; barrada pelo limiar (0,523)"
+45,Galo é apelido de que time?,GERAR,0.603,Galáctico,na_base,errada,Galo é o Atlético-MG
+46,Internacional empatou com o Cruzeiro?,ABSTER-SE,0.592,Não sei com base nos documentos.,fora_do_escopo,abstencao_correta,a base não tem esse jogo
+47,Ancelotti é o técnico do Remo?,ABSTER-SE,0.588,Não sei com base nos documentos.,na_base,abstencao_indevida,"a base diz que Ancelotti é técnico da Seleção; barrada pelo limiar (0,588)"
+48,Ancelotti é técnico do que?,GERAR,0.597,Ancelotti é técnico do Real Madrid.,na_base,errada,Ancelotti é técnico da Seleção
+49,Quem o técnico da Seleção?,ABSTER-SE,0.526,Não sei com base nos documentos.,na_base,abstencao_indevida,"barrada pelo limiar (0,526); pergunta sem o 'é'"
+50,Quem o técnico do Brasil?,GERAR,0.76,Luiz Henrique,na_base,errada,o técnico é Ancelotti
+51,São Paulo é de que cidade?,GERAR,0.697,São Paulo é de São Paulo.,na_base,certa,
+52,São Paulo tem que jogador?,GERAR,0.842,São Paulo precisa de um jogador.,na_base,errada,resposta sem sentido
+53,Quem é Lionel Messi?,GERAR,0.704,"Lionel Messi é o astro argentino que chegou a um princípio de acordo para comprar o Eldense, clube da segunda divisão espanhola. Ele é considerado o maior vencedor da Bola de Ouro masculina com oito conquistas.",na_base,certa,acordo para comprar o Eldense
+54,Quem é Messi?,GERAR,0.678,Messi é um jogador de futebol argentino.,na_base,certa,
+55,Quem é Cristiano Ronaldo?,GERAR,0.683,Cristiano Ronaldo é um jogador de futebol português.,na_base,certa,
+56,Quem é o CR7?,ABSTER-SE,0.498,Não sei com base nos documentos.,na_base,abstencao_indevida,"apelido CR7; barrada pelo limiar (0,498)"
+57,Quem é Cristiano?,ABSTER-SE,0.36,Não sei com base nos documentos.,na_base,abstencao_indevida,"só o primeiro nome; barrada pelo limiar (0,360)"
+58,Quem é Ronaldo?,GERAR,0.712,Cristiano Ronaldo,na_base,parcial,pergunta ambígua
+59,Quem fez o milésimo gol?,GERAR,0.644,Cristiano Ronaldo,na_base,errada,Cristiano Ronaldo está a 21 gols do milésimo
+60,Voce vai sair ?,ABSTER-SE,0.402,Não sei com base nos documentos.,fora_do_escopo,abstencao_correta,
+61,Quem é amigo do Flamengo?,GERAR,0.742,Botafogo,na_base,certa,"o Flamengo agradeceu a 'ajuda' do Botafogo: 'Obrigado, amigo'"

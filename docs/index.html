@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notícias de futebol com PLN</title>
+<meta name="description" content="Pôster digital do projeto de PLN 2026/2 (FURB): busca, agrupamento, classificação, entidades e perguntas com RAG sobre 500 notícias de futebol.">
+<style>
+:root {
+  --fundo: #f5f6f2;
+  --superficie: #ffffff;
+  --texto: #1b2420;
+  --suave: #56625d;
+  --borda: #dde2dc;
+  --destaque: #0e6b4e;
+  --destaque-suave: #e2f0e9;
+  --topo: #0e6b4e;
+  --certo: #1d8a4b;
+  --parcial: #9a6b00;
+  --errado: #c0392b;
+  --abstencao: #2e6eae;
+  --neutro: #66706b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #101513;
+    --superficie: #18201c;
+    --texto: #e6ece8;
+    --suave: #a3b0aa;
+    --borda: #2a3530;
+    --destaque: #4fc48c;
+    --destaque-suave: #1b3027;
+    --topo: #0c4a37;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  font-size: 16px;
+}
+a { color: var(--destaque); }
+.pagina { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; }
+header.topo {
+  background: var(--topo);
+  color: #fff;
+  padding: 40px 16px 32px;
+}
+header.topo .conteudo { max-width: 1120px; margin: 0 auto; }
+.selo {
+  display: inline-block;
+  font-size: 13px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: rgba(255,255,255,.16);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin: 0 0 14px;
+}
+header.topo h1 { font-size: clamp(26px, 4.2vw, 42px); line-height: 1.15; margin: 0 0 14px; max-width: 900px; }
+header.topo p { margin: 4px 0; }
+.autor { font-size: 19px; font-weight: 600; }
+.instituicao { opacity: .9; font-size: 15px; }
+header.topo a { color: #fff; font-weight: 600; }
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 26px;
+}
+@media (max-width: 700px) { .numeros { grid-template-columns: repeat(2, 1fr); } }
+.numero { background: rgba(255,255,255,.12); border-radius: 10px; padding: 12px 14px; }
+.numero strong { display: block; font-size: 26px; line-height: 1.1; }
+.numero span { font-size: 14px; opacity: .92; }
+nav.indice {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+}
+nav.indice ul {
+  list-style: none;
+  margin: 0 auto;
+  padding: 8px 16px;
+  max-width: 1120px;
+  display: flex;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+nav.indice a { text-decoration: none; color: var(--suave); font-weight: 600; }
+nav.indice a:hover { color: var(--destaque); }
+section.bloco {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 24px 24px 20px;
+  margin-top: 22px;
+}
+section.bloco h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+section.bloco h2 .n {
+  color: var(--destaque);
+  font-size: 18px;
+  font-weight: 700;
+}
+h3 { font-size: 19px; margin: 26px 0 8px; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.duas > * { min-width: 0; }
+@media (max-width: 820px) { .duas { grid-template-columns: 1fr; } }
+figure { margin: 14px 0 6px; }
+figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  background: #fff;
+  display: block;
+}
+figcaption { font-size: 14px; color: var(--suave); margin-top: 6px; }
+.tabela { overflow-x: auto; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+th { background: var(--destaque-suave); font-weight: 700; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.melhor td { font-weight: 700; }
+.fluxo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.etapa {
+  flex: 1 1 150px;
+  background: var(--destaque-suave);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.etapa strong { display: block; font-size: 15px; margin-bottom: 2px; }
+.etapa.nova { border: 2px solid var(--destaque); }
+.seta { align-self: center; color: var(--destaque); font-weight: 700; }
+@media (max-width: 820px) { .seta { display: none; } }
+.marca {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #fff;
+  white-space: nowrap;
+}
+.m-sim { background: var(--certo); }
+.m-parcial { background: var(--parcial); }
+.m-nao { background: var(--neutro); }
+.m-errado { background: var(--errado); }
+.m-abst { background: var(--abstencao); }
+.barra {
+  display: flex;
+  height: 30px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 6px 0 4px;
+  border: 1px solid var(--borda);
+}
+.barra div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; }
+.b-certo { background: var(--certo); }
+.b-parcial { background: var(--parcial); }
+.b-errado { background: var(--errado); }
+.b-abst { background: var(--abstencao); }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--suave); margin: 6px 0 14px; }
+.legenda span::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: var(--c);
+}
+.destaque {
+  background: var(--destaque-suave);
+  border-left: 4px solid var(--destaque);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 14px 0;
+}
+.perguntas { display: grid; gap: 14px; }
+.pergunta-av {
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.pergunta-av h4 { margin: 0 0 6px; font-size: 16px; color: var(--destaque); }
+.pergunta-av p { margin: 0; }
+ul.compacta { margin: 6px 0; padding-left: 20px; }
+ul.compacta li { margin: 3px 0; }
+.referencias li { margin: 6px 0; }
+footer { text-align: center; color: var(--suave); font-size: 14px; margin-top: 28px; }
+code { font-size: 14px; background: var(--destaque-suave); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="conteudo">
+    <p class="selo">Mostra Virtual de PLN · 2026/2</p>
+    <h1>Notícias de futebol com PLN: busca, agrupamento, classificação e perguntas com RAG</h1>
+    <p class="autor">Henrique Olbrisch Soares</p>
+    <p class="instituicao">Universidade Regional de Blumenau (FURB) · Ciência da Computação · Processamento de Linguagem Natural · Trabalho da Unidade 4</p>
+    <p class="instituicao">Código, dados e resultados: <a href="https://github.com/HenriqueOS12/PLN">github.com/HenriqueOS12/PLN</a></p>
+    <div class="numeros">
+      <div class="numero"><strong>500</strong><span>notícias do ge.globo (04 a 10/09/2026)</span></div>
+      <div class="numero"><strong>11.785</strong><span>termos no vocabulário</span></div>
+      <div class="numero"><strong>21.928</strong><span>entidades reconhecidas</span></div>
+      <div class="numero"><strong>3.929</strong><span>trechos indexados no RAG</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="indice" aria-label="Seções">
+  <ul>
+    <li><a href="#introducao">Introdução</a></li>
+    <li><a href="#objetivos">Objetivos</a></li>
+    <li><a href="#metodologia">Dados e metodologia</a></li>
+    <li><a href="#resultados">Resultados</a></li>
+    <li><a href="#discussao">Discussão</a></li>
+    <li><a href="#conclusoes">Conclusões</a></li>
+    <li><a href="#referencias">Referências</a></li>
+  </ul>
+</nav>
+
+<main class="pagina">
+
+<section class="bloco" id="introducao">
+  <h2><span class="n">2</span> Introdução</h2>
+  <p>Portais esportivos publicam dezenas de notícias de futebol por dia. Encontrar o que interessa, juntar notícias sobre o mesmo assunto e responder perguntas rápidas, como “quem marcou?” ou “qual foi o placar?”, exige ler muitos textos. Técnicas de Processamento de Linguagem Natural (PLN) transformam esses textos em representações que o computador consegue comparar, agrupar e consultar.</p>
+  <p>Este projeto aplica essas técnicas a uma coleção de notícias do portal ge.globo e compara, com métricas e exemplos, como diferentes representações de texto e modelos de linguagem se saem em cada tarefa, do agrupamento por assunto até um sistema que responde perguntas citando as notícias de onde tirou a resposta.</p>
+</section>
+
+<section class="bloco" id="objetivos">
+  <h2><span class="n">3</span> Objetivos</h2>
+  <p><strong>Objetivo geral</strong> (proposta da Unidade 1): construir a base de um sistema de <strong>pesquisa, navegação e recomendação de notícias de futebol</strong>.</p>
+  <ul class="compacta">
+    <li>Coletar e pré-processar uma base própria de notícias.</li>
+    <li>Comparar quatro representações de texto (BoW, TF-IDF, Word2Vec e BERT) em agrupamento, busca e classificação.</li>
+    <li>Extrair entidades (clubes, pessoas, lugares) e relações entre elas.</li>
+    <li>Responder perguntas em linguagem natural com um modelo de linguagem apoiado por recuperação de notícias (RAG), sabendo quando <em>não</em> responder.</li>
+  </ul>
+</section>
+
+<section class="bloco" id="metodologia">
+  <h2><span class="n">4</span> Dados e metodologia</h2>
+  <div class="duas">
+    <div>
+      <h3 style="margin-top:0">Base textual</h3>
+      <p>500 notícias da seção de futebol do ge.globo, publicadas de 04 a 10/09/2026, coletadas do feed com <code>requests</code> e <code>BeautifulSoup</code>. Cada notícia tem título, data, URL e texto (cerca de 2.500 caracteres em média).</p>
+      <h3>Pré-processamento</h3>
+      <p>Tokenização (NLTK), minúsculas, remoção de pontuação e de stopwords, lematização (spaCy) e stemming (RSLP). Antes do reconhecimento de entidades, as legendas de foto (“— Foto: …”) são removidas.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Avaliação</h3>
+      <ul class="compacta">
+        <li><strong>Agrupamento:</strong> K-Means com k de 2 a 20; silhueta, Davies-Bouldin, coesão e separação.</li>
+        <li><strong>Busca:</strong> as mesmas 10 consultas em todas as representações; precisão no top-3 e no top-5.</li>
+        <li><strong>Classificação:</strong> F1 por tema; 19 notícias rotuladas à mão como gabarito.</li>
+        <li><strong>RAG:</strong> gabarito de 10 perguntas para a busca e classificação manual de 51 perguntas livres, conferida nos trechos da base.</li>
+      </ul>
+      <p style="font-size:14px;color:var(--suave)">Amostras menores usadas, conforme as instruções: 19 notícias no gabarito humano, 10 consultas na busca, 10 perguntas no gabarito do RAG e 51 perguntas livres.</p>
+    </div>
+  </div>
+
+  <h3>Fluxo do projeto</h3>
+  <div class="fluxo" role="list">
+    <div class="etapa" role="listitem"><strong>Coleta</strong>500 notícias do feed de futebol</div>
+    <div class="seta" aria-hidden="true">→</div>
+    <div class="etapa" role="listitem"><strong>Pré-processamento</strong>tokens, stopwords, lemas, stems</div>
+    <div class="seta" aria-hidden="true">→</div>
+    <div class="etapa" role="listitem"><strong>Representações</strong>BoW, TF-IDF, Word2Vec, BERTimbau</div>
+    <div class="seta" aria-hidden="true">→</div>
+    <div class="etapa" role="listitem"><strong>Tarefas</strong>agrupamento, busca, classificação, entidades e relações</div>
+    <div class="seta" aria-hidden="true">→</div>
+    <div class="etapa nova" role="listitem"><strong>Unidade 4</strong>chatbot com memória e RAG com abstenção</div>
+  </div>
+
+  <h3>Técnicas avançadas utilizadas</h3>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Tecnologia ou abordagem</th><th>Utilizada?</th><th>Aplicação ou justificativa</th></tr></thead>
+      <tbody>
+        <tr><td>LLMs e modelos de linguagem</td><td><span class="marca m-sim">Sim</span></td><td>O <strong>Jev</strong> (TypeSafe AI, via API) rotulou as 500 notícias em 10 temas. O <strong>Qwen2.5-0.5B-Instruct</strong>, rodando localmente, gera as respostas do chatbot e do RAG. BERTimbau e MiniLM geram os embeddings.</td></tr>
+        <tr><td>Prompt engineering e saídas estruturadas</td><td><span class="marca m-sim">Sim</span></td><td>As perguntas do Jev devolvem saída estruturada: probabilidade por tema e nota de 1 a 5 com critérios descritos. Os prompts do chatbot e do RAG trazem regras (usar só as notícias, citar a fonte, responder “Não sei com base nos documentos.”). Um prompt com exemplos foi testado e não melhorou.</td></tr>
+        <tr><td>RAG e recuperação de informações</td><td><span class="marca m-sim">Sim</span></td><td>RAG com trechos de até 400 caracteres, embeddings multilíngues, busca híbrida e um limiar de similaridade que decide quando se abster sem chamar o modelo. O chatbot também recupera notícias para responder.</td></tr>
+        <tr><td>Agentes e integração com ferramentas</td><td><span class="marca m-parcial">Parcial</span></td><td>O LangGraph orquestra o fluxo “recuperar notícias → gerar resposta” com memória por sessão. É um fluxo fixo: não há um agente que decide sozinho quando usar ferramentas.</td></tr>
+        <tr><td>Modelos locais ou quantizados</td><td><span class="marca m-sim">Sim</span></td><td>Qwen 0,5B, MiniLM, BERTimbau, Word2Vec e spaCy rodam localmente em CPU. A versão do Qwen 7B quantizada em 4 bits está pronta no código para GPU, mas não foi executada por falta de GPU.</td></tr>
+        <tr><td>Processamento multimodal</td><td><span class="marca m-nao">Não</span></td><td>A base é só de texto; as imagens das notícias não foram coletadas, e as legendas de foto foram tratadas como ruído.</td></tr>
+        <tr><td>Outras técnicas avançadas</td><td><span class="marca m-sim">Sim</span></td><td>Busca híbrida (palavras exatas + significado), rotulagem fraca (classificadores locais treinados com os rótulos do LLM), extração de relações pela árvore de dependências e calibração de limiar para abstenção.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="bloco" id="resultados">
+  <h2><span class="n">5</span> Resultados</h2>
+
+  <h3 style="margin-top:4px">5.1 Agrupamento por assunto</h3>
+  <div class="duas">
+    <div>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>Representação</th><th class="num">Melhor k</th><th class="num">Silhueta</th><th class="num">Davies-Bouldin</th></tr></thead>
+          <tbody>
+            <tr class="melhor"><td>Word2Vec</td><td class="num">15</td><td class="num">0,190</td><td class="num">2,39</td></tr>
+            <tr><td>BERT</td><td class="num">8</td><td class="num">0,128</td><td class="num">2,92</td></tr>
+            <tr><td>BoW</td><td class="num">17</td><td class="num">0,107</td><td class="num">3,65</td></tr>
+            <tr><td>TF-IDF</td><td class="num">18</td><td class="num">0,083</td><td class="num">4,15</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>O <strong>Word2Vec</strong>, treinado na própria base, formou os grupos mais coesos e separados, com melhor número de grupos entre 12 e 15. BoW, TF-IDF e Word2Vec agrupam por <strong>clube</strong> (Seleção, Corinthians, futebol europeu, mercado do Botafogo); o BERT agrupa por <strong>tipo de notícia</strong> (transferência, relato de jogo, declarações). As silhuetas baixas mostram que os assuntos se sobrepõem.</p>
+    </div>
+    <figure>
+      <img src="img/clusters_pca.png" alt="Quatro gráficos de dispersão com as notícias projetadas em duas dimensões por PCA, coloridas pelo grupo, um para cada representação" loading="lazy">
+      <figcaption>Grupos do melhor k de cada representação, projetados em 2D (PCA).</figcaption>
+    </figure>
+  </div>
+
+  <h3>5.2 Busca e recomendação</h3>
+  <div class="duas">
+    <div>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>Representação</th><th class="num">Precisão top-3</th><th class="num">Precisão top-5</th></tr></thead>
+          <tbody>
+            <tr class="melhor"><td>Híbrida TF-IDF + Word2Vec</td><td class="num">0,70</td><td class="num">0,68</td></tr>
+            <tr><td>Word2Vec</td><td class="num">0,70</td><td class="num">0,66</td></tr>
+            <tr><td>TF-IDF</td><td class="num">0,67</td><td class="num">0,64</td></tr>
+            <tr><td>BoW</td><td class="num">0,67</td><td class="num">0,58</td></tr>
+            <tr><td>BERT</td><td class="num">0,57</td><td class="num">0,50</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Em nomes de clubes, as representações por palavras acertam tudo. Na consulta descritiva “time perde clássico e torcida protesta”, só Word2Vec e BERT encontram a notícia certa; no erro de digitação “Corinthian”, só o BERT encontra algo. A combinação das duas abordagens teve o melhor top-5.</p>
+    </div>
+    <figure>
+      <img src="img/precisao_busca.png" alt="Gráfico de barras com a precisão no top-3 e no top-5 de cada representação" loading="lazy">
+      <figcaption>Precisão média em 10 consultas (relevância aproximada pelo título).</figcaption>
+    </figure>
+  </div>
+
+  <h3>5.3 Classificação de temas com rótulos de um LLM</h3>
+  <div class="duas">
+    <div>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>Modelo</th><th class="num">F1 no teste</th><th class="num">F1 no gabarito humano</th></tr></thead>
+          <tbody>
+            <tr><td>Word2Vec</td><td class="num">0,707</td><td class="num">0,667</td></tr>
+            <tr><td>TF-IDF</td><td class="num">0,702</td><td class="num">0,698</td></tr>
+            <tr><td>BoW</td><td class="num">0,696</td><td class="num">0,739</td></tr>
+            <tr><td>BERT</td><td class="num">0,666</td><td class="num">0,681</td></tr>
+            <tr><td>Jev (o próprio LLM)</td><td class="num">—</td><td class="num">0,727</td></tr>
+            <tr><td>Classe mais frequente</td><td class="num">0,217</td><td class="num">0,612</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Com 500 rótulos gerados pelo Jev, em vez de 20 manuais, foi possível treinar uma Regressão Logística por tema. Os classificadores locais reproduzem o LLM quase sem perda, mas também <strong>herdam seus erros</strong>; com só 19 notícias no gabarito humano, as diferenças entre representações não são conclusivas.</p>
+    </div>
+    <figure>
+      <img src="img/classificacao.png" alt="Gráfico de barras com o F1 de cada representação no teste e no gabarito humano" loading="lazy">
+      <figcaption>F1 no teste (rótulos do Jev) e no gabarito humano.</figcaption>
+    </figure>
+  </div>
+
+  <h3>5.4 Entidades e relações</h3>
+  <div class="duas">
+    <div>
+      <p>O spaCy reconheceu <strong>21.928 entidades</strong> (7.030 organizações, 6.097 pessoas, 5.161 locais) e as regras sobre a árvore de dependências extraíram <strong>13.534 relações</strong>, como <em>Palmeiras → empatar com → Botafogo</em>. Limpar o texto antes do NER foi decisivo:</p>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>Ruído</th><th class="num">Antes</th><th class="num">Depois</th></tr></thead>
+          <tbody>
+            <tr><td>“Texto”, rótulo inserido pelo script</td><td class="num">301</td><td class="num">0</td></tr>
+            <tr><td>“Foto”, das legendas de imagem</td><td class="num">188</td><td class="num">0</td></tr>
+            <tr><td>Fotógrafos e agências como entidades</td><td class="num">171</td><td class="num">5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Limitação: os nós mais conectados do grafo são pronomes como “que” e “ele”, porque não há resolução de correferência.</p>
+    </div>
+    <figure>
+      <img src="img/grafo_relacoes.png" alt="Grafo com as relações mais frequentes entre entidades das notícias" loading="lazy">
+      <figcaption>Relações mais frequentes entre entidades.</figcaption>
+    </figure>
+  </div>
+
+  <h3>5.5 Chatbot e RAG (Unidade 4)</h3>
+  <p>O <strong>chatbot</strong> segue a lógica da Aula 11: histórico local, janela com os últimos 4 turnos e uma versão com LangGraph e memória por sessão. A memória funcionou (a continuação “E o que o técnico disse sobre isso?” encontrou o assunto anterior), mas o modelo de 0,5B inventou fatos, por exemplo “Palmeiras venceu o Botafogo por 1 a 0” quando a notícia dizia 0 a 0.</p>
+  <p>O <strong>RAG</strong> segue a Aula 12 e acrescenta uma busca híbrida. Na busca, o trecho com a resposta ficou entre os 3 primeiros em <strong>8 de 10</strong> perguntas do gabarito, contra 7 de 10 usando só embeddings (posição média de 5,6 para 3,4). Um prompt com exemplos empatou com o original (3 de 6 respostas certas) e ainda copiou um placar do exemplo, por isso não foi adotado.</p>
+
+  <div class="destaque">
+    <strong>Avaliação de 51 perguntas livres feitas ao RAG</strong>, classificadas manualmente conferindo cada fato nos trechos da base (6 entradas sem pergunta, como “Vasco”, ficaram de fora).
+  </div>
+
+  <p style="margin-bottom:0"><strong>Perguntas fora do assunto ou vagas (13)</strong>, como “Como faz macarrão com queijo?”</p>
+  <div class="barra" role="img" aria-label="13 de 13 com abstenção correta">
+    <div class="b-abst" style="width:100%">13 abstenções corretas</div>
+  </div>
+
+  <p style="margin-bottom:0;margin-top:14px"><strong>Perguntas com resposta na base (32)</strong></p>
+  <div class="barra" role="img" aria-label="8 certas, 3 parciais, 11 erradas e 10 abstenções indevidas">
+    <div class="b-certo" style="width:25%">8</div>
+    <div class="b-parcial" style="width:9.4%">3</div>
+    <div class="b-errado" style="width:34.4%">11</div>
+    <div class="b-abst" style="width:31.2%">10</div>
+  </div>
+  <div class="legenda">
+    <span style="--c:var(--certo)">certas</span>
+    <span style="--c:var(--parcial)">parciais</span>
+    <span style="--c:var(--errado)">erradas</span>
+    <span style="--c:var(--abstencao)">abstenções (corretas acima; indevidas abaixo)</span>
+  </div>
+  <p>Das 10 abstenções indevidas, 6 foram barradas pelo limiar, quase sempre por apelido ou pergunta curta (“Quem é o CR7?”, “Flu é apelido de que time?”), e 4 foram o próprio modelo respondendo “não sei”.</p>
+
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Pergunta</th><th>Resposta do RAG</th><th>Diagnóstico</th></tr></thead>
+      <tbody>
+        <tr><td>Quanto ficou Santos contra Atlético-MG?</td><td>“Santos venceu o Atlético-MG por 2 a 0.”</td><td><span class="marca m-sim">Certa</span></td></tr>
+        <tr><td>Quem é amigo do Flamengo?</td><td>“Botafogo”</td><td><span class="marca m-sim">Certa</span> O Flamengo agradeceu a “ajuda” do Botafogo: “Obrigado, amigo”.</td></tr>
+        <tr><td>Como faz macarrão com queijo?</td><td>“Não sei com base nos documentos.”</td><td><span class="marca m-abst">Abstenção correta</span> similaridade 0,315, abaixo do limiar 0,596; o modelo nem foi chamado.</td></tr>
+        <tr><td>Quantos gols o Samuel Lino tem no ano?</td><td>“O Samuel Lino tem 43 gols no ano.”</td><td><span class="marca m-errado">Erro de geração</span> o trecho certo dizia “43 jogos, 12 gols”.</td></tr>
+        <tr><td>Quem fez o milésimo gol?</td><td>“Cristiano Ronaldo”</td><td><span class="marca m-errado">Erro de geração</span> a notícia diz que ele está a 21 gols do milésimo.</td></tr>
+        <tr><td>Quem é o CR7?</td><td>“Não sei com base nos documentos.”</td><td><span class="marca m-abst">Abstenção indevida</span> há 30 trechos sobre Cristiano Ronaldo, mas o apelido ficou abaixo do limiar.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="bloco" id="discussao">
+  <h2><span class="n">6</span> Discussão</h2>
+  <div class="perguntas">
+    <div class="pergunta-av">
+      <h4>Em que medida os objetivos foram alcançados?</h4>
+      <p>Em grande parte, como prova de conceito. A base foi coletada e tratada; o agrupamento produz grupos reconhecíveis; a busca acerta cerca de 70% no top-3, o suficiente para recomendar “notícias relacionadas”; os temas e as entidades permitem filtros; e o RAG responde com fontes e recusa perguntas fora do assunto. Já as respostas do RAG sobre fatos da base acertam só 8 de 32, o que ainda impede o uso real.</p>
+    </div>
+    <div class="pergunta-av">
+      <h4>Quais técnicas foram mais adequadas ao problema?</h4>
+      <p>O Word2Vec treinado na própria base foi o melhor no agrupamento e na busca, e a busca híbrida (palavras exatas + significado) foi a mais robusta, tanto na Unidade 3 quanto no RAG. Na classificação, BoW, TF-IDF e Word2Vec empataram. O BERTimbau sem ajuste fino foi o mais fraco para medir similaridade.</p>
+    </div>
+    <div class="pergunta-av">
+      <h4>As técnicas avançadas e os LLMs trouxeram melhorias ou novas possibilidades?</h4>
+      <p>Sim, mas de formas diferentes. O Jev viabilizou 500 rótulos em vez de 20 e permitiu treinar classificadores locais com F1 próximo de 0,7. O RAG trouxe algo novo: perguntar em linguagem natural e receber resposta com as notícias usadas, além de recusar 13 de 13 perguntas fora do domínio. Por outro lado, o gerador local de 0,5B erra e inventa fatos, e o prompt com exemplos não trouxe melhoria.</p>
+    </div>
+    <div class="pergunta-av">
+      <h4>Quais são as principais limitações técnicas e metodológicas?</h4>
+      <p>O modelo gerador é pequeno porque o computador usado não tem GPU (Core i7-4510U, 7,2 GB de RAM). O limiar mede só similaridade, não se a resposta está no trecho, e falha com apelidos (“CR7”, “Flu”, “Galo”). A busca é sensível à forma da pergunta. A base cobre uma única semana, a relevância da busca foi aproximada pelo título, o gabarito humano da classificação tem 19 notícias e os rótulos do Jev contêm erros que os classificadores herdam.</p>
+    </div>
+    <div class="pergunta-av">
+      <h4>Como a qualidade dos resultados foi verificada?</h4>
+      <p>Com métricas e exemplos em cada etapa: silhueta, Davies-Bouldin, coesão e separação nos grupos; precisão no top-3 e top-5 na busca; F1 contra o gabarito humano na classificação; gabarito de 10 perguntas para a busca do RAG; e classificação manual de 51 perguntas livres, conferindo cada fato nos trechos. Todas as perguntas, trechos usados e respostas ficam registrados em logs no repositório.</p>
+    </div>
+    <div class="pergunta-av">
+      <h4>Quais aprimoramentos poderiam ser feitos?</h4>
+      <p>Rodar o gerador maior (Qwen 7B em 4 bits) em uma GPU, o que já está previsto no código; usar embeddings treinados para busca e um reranqueador; expandir a consulta com um dicionário de apelidos de clubes e jogadores; dar memória ao RAG, como no chatbot; coletar notícias continuamente; e avaliar com mais perguntas e mais rótulos humanos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bloco" id="conclusoes">
+  <h2><span class="n">7</span> Conclusões</h2>
+  <ul class="compacta">
+    <li>O projeto entrega uma base de notícias processada e uma comparação sistemática de quatro representações em agrupamento, busca e classificação, com métricas e exemplos.</li>
+    <li>Representações treinadas na própria base (Word2Vec) e a busca híbrida foram as escolhas mais eficazes; o BERT sem ajuste foi o mais fraco em similaridade.</li>
+    <li>O LLM grande foi útil como rotulador; o LLM pequeno local foi o principal gargalo na geração de respostas.</li>
+    <li>O RAG mostrou o valor da abstenção: recusou todas as perguntas fora do domínio, mas ainda precisa de um gerador melhor para responder com confiança.</li>
+    <li><strong>Estágio atual:</strong> prova de conceito funcional, documentada e avaliada, ainda não pronta para uso em produção.</li>
+  </ul>
+</section>
+
+<section class="bloco" id="referencias">
+  <h2><span class="n">8</span> Referências e informações técnicas</h2>
+
+  <h3 style="margin-top:4px">Modelos e configurações</h3>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Modelo</th><th>Uso</th><th>Acesso</th><th>Configuração</th></tr></thead>
+      <tbody>
+        <tr><td>Jev (<code>jev-latest</code>, TypeSafe AI)</td><td>rotular 10 temas</td><td>API (<code>typesafe-sdk</code>)</td><td>probabilidade por tema com limiar 0,5; nota de 1 a 5 com critérios</td></tr>
+        <tr><td>Qwen2.5-0.5B-Instruct</td><td>respostas do chatbot e do RAG</td><td>local, CPU, float32</td><td>chatbot: temperatura 0,3, top-p 0,9, até 300 tokens; RAG: sem amostragem, até 120 tokens</td></tr>
+        <tr><td>Qwen2.5-7B-Instruct</td><td>gerador com GPU</td><td>local, 4 bits (nf4)</td><td>previsto no código, não executado (sem GPU)</td></tr>
+        <tr><td>paraphrase-multilingual-MiniLM-L12-v2</td><td>embeddings do RAG</td><td>local</td><td>384 dimensões; busca híbrida 70% embeddings + 30% TF-IDF; top-3</td></tr>
+        <tr><td>BERTimbau (<code>bert-base-portuguese-cased</code>)</td><td>embeddings das notícias</td><td>local</td><td>média dos tokens, até 256 tokens</td></tr>
+        <tr><td>Word2Vec (gensim)</td><td>embeddings</td><td>treinado na base</td><td>skip-gram, 100 dimensões, 100 épocas</td></tr>
+        <tr><td>spaCy <code>pt_core_news_sm</code></td><td>entidades e dependências</td><td>local</td><td>modelo padrão</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Bibliotecas:</strong> pandas, NumPy, scikit-learn, gensim, NLTK, spaCy, PyTorch, Transformers, Sentence-Transformers, LangGraph, NetworkX, Matplotlib, Plotly, Requests e BeautifulSoup.</p>
+  <p><strong>Fonte dos dados:</strong> notícias do portal ge.globo, usadas apenas para fins acadêmicos. Esta página mostra somente títulos, trechos curtos e respostas geradas.</p>
+
+  <h3>Referências</h3>
+  <ul class="referencias">
+    <li>MIKOLOV, T. et al. Efficient Estimation of Word Representations in Vector Space. arXiv:1301.3781, 2013.</li>
+    <li>DEVLIN, J. et al. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. NAACL, 2019.</li>
+    <li>SOUZA, F.; NOGUEIRA, R.; LOTUFO, R. BERTimbau: Pretrained BERT Models for Brazilian Portuguese. BRACIS, 2020.</li>
+    <li>REIMERS, N.; GUREVYCH, I. Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation. EMNLP, 2020.</li>
+    <li>LEWIS, P. et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS, 2020.</li>
+    <li>QWEN TEAM. Qwen2.5 Technical Report. arXiv:2412.15115, 2024.</li>
+    <li>PEDREGOSA, F. et al. Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, v. 12, 2011.</li>
+    <li>ROUSSEEUW, P. J. Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics, v. 20, 1987.</li>
+    <li>Notebooks das Aulas 11 (Chatbot com Qwen, memória e LangGraph) e 12 (RAG simples) da disciplina de PLN 2026/2.</li>
+  </ul>
+
+  <h3>Uso de IA generativa</h3>
+  <p>Conforme as instruções do trabalho, foram utilizadas as seguintes ferramentas de IA generativa:</p>
+  <p><strong>1. ChatGPT (OpenAI).</strong> Utilizado apenas no início do projeto, para correção de erros, revisão e organização do código. Os prompts dessa etapa não foram registrados e, por isso, não podem ser listados aqui.</p>
+  <p><strong>2. Claude (Anthropic), modelo Claude Opus 5.5, via Claude Code (aplicativo desktop).</strong> Utilizado no restante do projeto para:</p>
+  <ul class="compacta">
+    <li>organizar o repositório em pastas e adaptar os scripts para a base de 500 notícias;</li>
+    <li>diagnosticar e corrigir problemas (HTMLs grandes demais, texto cortado nos gráficos, ruído do NER, arquivo acima do limite de tamanho do GitHub) e auxiliar no envio dos commits;</li>
+    <li>analisar os resultados e ajudar a redigir o rascunho deste texto;</li>
+    <li>auxiliar na criação deste pôster.</li>
+  </ul>
+  <p>Todo o conteúdo foi revisado e ajustado pelo autor. Principais prompts utilizados (transcritos da conversa, com pequenas correções de digitação):</p>
+  <ul class="compacta">
+    <li>"primeiro quero que vc leia o meu projeto de pln, entenda-o e guarde na memória o que vc entendeu"</li>
+    <li>"esse meu trabalho de pln está meio bagunçado, gostaria que vc organizasse ele em pastas, e obviamente corrigisse as referencias de caminhos no código para os novos caminhos"</li>
+    <li>"eu pretendo rodar os fontes novamente e gerar os relatórios do 0, mas eu gostaria de fazer isso com 500 registros ao invés de 100, então quero que mude o meu projeto para 500"</li>
+    <li>"gerei os clusters pro 500 tbm quero q veja se veio tudo certinho, pelo que eu vi tanto o 2d e o 3d parecem certos, porém eu não estou conseguindo ler o texto inteiro de cada item"</li>
+    <li>"tentei commitar no github e deu esse erro: [...] File resultados/parsing_ner/noticias_ge_parsing.csv is 144.22 MB" / "compacta ele e commita"</li>
+    <li>"você dê mais uma última revisada"</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Henrique Olbrisch Soares · Processamento de Linguagem Natural 2026/2 · FURB · <a href="https://github.com/HenriqueOS12/PLN">Repositório do projeto</a></p>
+</footer>
+
+</main>
+</body>
+</html>
